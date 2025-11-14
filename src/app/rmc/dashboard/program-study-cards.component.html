@@ -1,0 +1,19 @@
+<div class="card border-0 shadow-sm h-100">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h5 class="card-title mb-1">Rekap berdasarkan Program Studi</h5>
+        <p class="text-muted small mb-0">Klik kartu untuk melihat daftar proposal terfilter.</p>
+      </div>
+    </div>
+    <div class="row g-3">
+      <div class="col-sm-6" *ngFor="let prodi of (aggregates$ | async)">
+        <button type="button" class="btn btn-outline-light border d-block w-100 text-start h-100" (click)="navigateToProdi(prodi.prodi)">
+          <span class="fw-semibold d-block">{{ prodi.prodi }}</span>
+          <small class="text-muted d-block">Draft / Submit</small>
+          <div class="fs-4 fw-bolder text-primary">{{ prodi.draftCount }} / {{ prodi.submittedCount }}</div>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

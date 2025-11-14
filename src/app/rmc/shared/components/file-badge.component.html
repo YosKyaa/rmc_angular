@@ -1,0 +1,9 @@
+<ng-container *ngIf="fileName; else emptyState">
+  <div class="d-inline-flex align-items-center gap-2 border rounded-pill px-3 py-1 small">
+    <span class="text-primary-emphasis">📄</span>
+    <span class="text-truncate" style="max-width: 180px">{{ fileName }}</span>
+  </div>
+</ng-container>
+<ng-template #emptyState>
+  <span class="badge bg-light text-muted">Belum ada dokumen</span>
+</ng-template>

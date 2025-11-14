@@ -1,0 +1,59 @@
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <h5 class="card-title mb-3">Pencairan Dana</h5>
+    <p class="text-muted small">
+      Kelola rekening peneliti dan tandai dana telah diterima. Data hanya contoh dan tidak terhubung ke bank.
+    </p>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Proposal</th>
+            <th>Status</th>
+            <th>Bank</th>
+            <th>Nama Rekening</th>
+            <th>No. Rekening</th>
+            <th class="text-end">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let proposal of (proposals$ | async)">
+            <ng-container *ngIf="bankForms[proposal.id] as bankForm">
+              <td>
+                <div class="fw-semibold">{{ proposal.title }}</div>
+                <small class="text-muted">
+                  Dana Rp {{ proposal.funds.approved ?? proposal.funds.requested | number: '1.0-0' }}
+                </small>
+              </td>
+              <td><app-status-chip [statusCode]="proposal.statusCode"></app-status-chip></td>
+              <td>
+                <select class="form-select form-select-sm" [(ngModel)]="bankForm.bankName">
+                  <option *ngFor="let bank of banks" [value]="bank">{{ bank }}</option>
+                </select>
+              </td>
+              <td>
+                <input type="text" class="form-control form-control-sm" [(ngModel)]="bankForm.accountName" />
+              </td>
+              <td>
+                <input type="text" class="form-control form-control-sm" [(ngModel)]="bankForm.accountNumber" />
+              </td>
+              <td class="text-end">
+                <button
+                  class="btn btn-sm btn-outline-success"
+                  type="button"
+                  (click)="markDisbursed(proposal.id)"
+                  [disabled]="proposal.statusCode === 'S08'"
+                >
+                  Tandai Dana Diterima
+                </button>
+              </td>
+            </ng-container>
+          </tr>
+          <tr *ngIf="(proposals$ | async)?.length === 0">
+            <td colspan="6" class="text-center text-muted py-5">Belum ada proposal di tahap dana.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

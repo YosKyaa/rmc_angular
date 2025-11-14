@@ -1,0 +1,39 @@
+<ng-container *ngIf="proposal$ | async as proposal">
+  <div class="card border-0 shadow-sm">
+    <div class="card-body">
+      <div class="d-flex justify-content-between flex-wrap gap-3 mb-3">
+        <div>
+          <p class="text-muted small mb-1">Review Proposal</p>
+          <h5 class="card-title mb-0">{{ proposal.title }}</h5>
+        </div>
+        <app-status-chip [statusCode]="proposal.statusCode"></app-status-chip>
+      </div>
+
+      <p class="text-secondary">{{ proposal.topic }}</p>
+
+      <form [formGroup]="form" class="row g-3">
+        <div class="col-12">
+          <label class="form-label">Catatan Review</label>
+          <textarea rows="4" class="form-control" formControlName="reviewNotes"></textarea>
+        </div>
+        <div class="col-md-6">
+          <div class="form-check">
+            <input type="checkbox" class="form-check-input" id="rev1" formControlName="markAsRevised1" />
+            <label for="rev1" class="form-check-label">Butuh revisi konten</label>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-check">
+            <input type="checkbox" class="form-check-input" id="rev2" formControlName="markAsRevised2" />
+            <label for="rev2" class="form-check-label">Butuh revisi anggaran</label>
+          </div>
+        </div>
+      </form>
+
+      <div class="d-flex flex-wrap gap-3 justify-content-end mt-4">
+        <button class="btn btn-outline-warning" type="button" (click)="requestRevision()">Minta Revisi</button>
+        <button class="btn btn-success" type="button" (click)="approveProposal()">Setujui</button>
+      </div>
+    </div>
+  </div>
+</ng-container>

@@ -1,0 +1,66 @@
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <div class="d-flex justify-content-between flex-wrap gap-3 mb-4">
+      <div>
+        <p class="text-muted small mb-1">Form Pengajuan Riset</p>
+        <h5 class="card-title mb-0">{{ pageTitle }}</h5>
+      </div>
+      <a routerLink="/rmc/proposals" class="btn btn-link text-decoration-none">← Kembali ke daftar</a>
+    </div>
+
+    <form [formGroup]="form" class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Judul Penelitian*</label>
+        <input type="text" class="form-control" formControlName="title" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Jenis Penelitian*</label>
+        <input type="text" class="form-control" formControlName="researchType" placeholder="Penelitian Dasar / Terapan" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Topik Penelitian*</label>
+        <input type="text" class="form-control" formControlName="topic" />
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Kategori Penelitian*</label>
+        <select class="form-select" formControlName="category">
+          <option *ngFor="let category of categories" [value]="category">{{ category }}</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">TKT*</label>
+        <select class="form-select" formControlName="tkt">
+          <option *ngFor="let tkt of tktLevels" [value]="tkt">{{ tkt }}</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Target Utama*</label>
+        <input type="text" class="form-control" formControlName="mainTarget" />
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Dana Diajukan (Rp)*</label>
+        <input type="number" min="0" class="form-control" formControlName="requestedBudget" />
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Reviewer (opsional)</label>
+        <select class="form-select" formControlName="reviewerId">
+          <option value="">Belum ditentukan</option>
+          <option *ngFor="let reviewer of reviewers" [value]="reviewer.id">{{ reviewer.name }}</option>
+        </select>
+      </div>
+      <div class="col-12">
+        <label class="form-label">Catatan khusus</label>
+        <textarea rows="3" class="form-control" formControlName="notes"></textarea>
+      </div>
+    </form>
+
+    <div class="d-flex flex-wrap gap-3 justify-content-end mt-4">
+      <button class="btn btn-outline-secondary" type="button" (click)="saveDraft()" [disabled]="form.invalid">
+        Simpan Draft
+      </button>
+      <button class="btn btn-danger" type="button" (click)="submitProposal()" [disabled]="form.invalid">
+        Ajukan Proposal
+      </button>
+    </div>
+  </div>
+</div>

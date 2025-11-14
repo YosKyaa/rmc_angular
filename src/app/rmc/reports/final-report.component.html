@@ -1,0 +1,55 @@
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h5 class="card-title mb-0">Laporan Akhir</h5>
+        <p class="text-muted small mb-0">Unggah dokumen akhir dan tandai selesai.</p>
+      </div>
+    </div>
+
+    <form [formGroup]="form" class="row g-3 align-items-end" *ngIf="(role$ | async) === 'DOSEN'">
+      <div class="col-md-6">
+        <label class="form-label">Proposal</label>
+        <select class="form-select" formControlName="proposalId">
+          <option value="">Pilih pengajuan</option>
+          <option *ngFor="let proposal of (proposals$ | async)" [value]="proposal.id">
+            {{ proposal.title }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Nama Berkas</label>
+        <input type="text" class="form-control" placeholder="laporan_akhir.pdf" formControlName="fileName" />
+      </div>
+      <div class="col-md-2">
+        <button class="btn btn-danger w-100" type="button" (click)="upload()" [disabled]="form.invalid">Unggah</button>
+      </div>
+    </form>
+
+    <div class="mt-4">
+      <div class="list-group list-group-flush">
+        <div class="list-group-item" *ngFor="let proposal of (proposals$ | async)">
+          <div class="d-flex flex-wrap justify-content-between gap-3 align-items-center">
+            <div>
+              <div class="fw-semibold">{{ proposal.title }}</div>
+              <small class="text-muted">Status {{ proposal.statusCode }}</small>
+            </div>
+            <app-file-badge [fileName]="proposal.finalReport?.fileName"></app-file-badge>
+            <button
+              *ngIf="(role$ | async) === 'ADMIN'"
+              class="btn btn-outline-success btn-sm"
+              type="button"
+              (click)="complete(proposal.id)"
+              [disabled]="proposal.statusCode === 'S13'"
+            >
+              Tandai Selesai
+            </button>
+          </div>
+        </div>
+        <div class="list-group-item text-center text-muted" *ngIf="(proposals$ | async)?.length === 0">
+          Belum ada proposal di tahap laporan akhir.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

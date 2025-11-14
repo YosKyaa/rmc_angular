@@ -1,0 +1,129 @@
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+      <div>
+        <h5 class="card-title mb-1">Daftar Pengajuan Proposal</h5>
+        <p class="text-muted mb-0">Data menyesuaikan peran aktif dan tersimpan hanya di memori.</p>
+      </div>
+      <a *ngIf="(role$ | async) === 'DOSEN'" class="btn btn-danger text-uppercase fw-semibold" routerLink="/rmc/proposals/new">
+        + Ajukan Proposal
+      </a>
+    </div>
+
+    <form [formGroup]="filterForm" class="row g-3 align-items-end mb-3">
+      <div class="col-md-3">
+        <label class="form-label small text-uppercase">Pencarian</label>
+        <input type="search" class="form-control" placeholder="Judul / topik" formControlName="search" />
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small text-uppercase">Kategori</label>
+        <select class="form-select" formControlName="category">
+          <option value="">Semua</option>
+          <option *ngFor="let category of categories" [value]="category">{{ category }}</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small text-uppercase">Status</label>
+        <select class="form-select" formControlName="status">
+          <option value="">Semua</option>
+          <option *ngFor="let status of statuses" [value]="status.code">
+            {{ status.label }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-3" *ngIf="(role$ | async) === 'ADMIN'">
+        <label class="form-label small text-uppercase">Peneliti</label>
+        <select class="form-select" formControlName="owner">
+          <option value="">Semua</option>
+          <option *ngFor="let owner of (owners$ | async)" [value]="owner.id">
+            {{ owner.name }} - {{ owner.prodi }}
+          </option>
+        </select>
+      </div>
+    </form>
+
+    <div class="alert alert-info d-flex justify-content-between align-items-center" *ngIf="(activeProdi$ | async) as prodi">
+      <span>Filter aktif berdasarkan prodi: <strong>{{ prodi }}</strong></span>
+      <button class="btn btn-link btn-sm text-decoration-none" (click)="clearProdiFilter()">Hapus</button>
+    </div>
+
+    <ng-container *ngIf="paged$ | async as paged">
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Judul</th>
+              <th>Peneliti</th>
+              <th>Kategori</th>
+              <th>TKT</th>
+              <th>Status</th>
+              <th>Reviewer</th>
+              <th class="text-end">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let proposal of paged.items">
+              <td>
+                <div class="fw-semibold">{{ proposal.title || '-' }}</div>
+                <small class="text-muted">{{ proposal.topic }}</small>
+              </td>
+              <td>
+                <div>{{ ownerName(proposal.userId) }}</div>
+                <small class="text-muted">{{ proposal.prodi }}</small>
+              </td>
+              <td>{{ proposal.category }}</td>
+              <td>{{ proposal.tkt }}</td>
+              <td><app-status-chip [statusCode]="proposal.statusCode"></app-status-chip></td>
+              <td>{{ reviewerName(proposal.reviewerId) }}</td>
+              <td class="text-end">
+                <div class="btn-group">
+                  <a class="btn btn-sm btn-outline-primary" [routerLink]="['/rmc/proposals', proposal.id]">Detail</a>
+                  <ng-container *ngIf="canEdit(proposal)">
+                    <a
+                      class="btn btn-sm btn-outline-secondary"
+                      [routerLink]="['/rmc/proposals', proposal.id, 'edit']"
+                    >
+                      Edit Draft
+                    </a>
+                    <button class="btn btn-sm btn-outline-danger" type="button" (click)="deleteDraft(proposal)">
+                      Hapus
+                    </button>
+                    <button class="btn btn-sm btn-outline-success" type="button" (click)="confirmSubmit(proposal)">
+                      Kirim
+                    </button>
+                  </ng-container>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="paged.items.length === 0">
+              <td colspan="7" class="text-center text-muted py-5">Belum ada data sesuai filter.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <small class="text-muted">
+          Menampilkan
+          <strong>{{ paged.items.length }}</strong>
+          dari
+          <strong>{{ paged.total }}</strong>
+          proposal
+        </small>
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item" [class.disabled]="paged.page === 1">
+            <button class="page-link" (click)="setPage(paged.page - 1, paged.total)" [disabled]="paged.page === 1">‹</button>
+          </li>
+          <li class="page-item" *ngFor="let page of pagination(paged.total)" [class.active]="page === paged.page">
+            <button class="page-link" (click)="setPage(page, paged.total)">{{ page }}</button>
+          </li>
+          <li class="page-item" [class.disabled]="paged.page === totalPages(paged.total)">
+            <button class="page-link" (click)="setPage(paged.page + 1, paged.total)" [disabled]="paged.page === totalPages(paged.total)">
+              ›
+            </button>
+          </li>
+        </ul>
+      </div>
+    </ng-container>
+  </div>
+</div>

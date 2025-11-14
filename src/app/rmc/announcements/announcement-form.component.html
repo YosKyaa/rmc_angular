@@ -1,0 +1,24 @@
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <h5 class="card-title mb-3">Buat Pengumuman Baru</h5>
+    <form [formGroup]="form" class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Judul</label>
+        <input type="text" class="form-control" formControlName="title" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Target Role</label>
+        <select class="form-select" formControlName="targetRole">
+          <option *ngFor="let role of roles" [value]="role">{{ role }}</option>
+        </select>
+      </div>
+      <div class="col-12">
+        <label class="form-label">Isi Pengumuman</label>
+        <textarea rows="4" class="form-control" formControlName="content"></textarea>
+      </div>
+      <div class="col-12 text-end">
+        <button class="btn btn-primary" type="button" (click)="submit()">Publikasikan</button>
+      </div>
+    </form>
+  </div>
+</div>

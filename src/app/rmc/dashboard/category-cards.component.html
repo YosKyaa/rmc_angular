@@ -1,0 +1,19 @@
+<div class="card border-0 shadow-sm h-100">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h5 class="card-title mb-1">Rekap berdasarkan Kategori Riset</h5>
+        <p class="text-muted small mb-0">10 bidang prioritas hibah internal.</p>
+      </div>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-6" *ngFor="let category of (aggregates$ | async)">
+        <button type="button" class="btn btn-outline-light border w-100 text-start h-100" (click)="navigateToCategory(category.category)">
+          <span class="fw-semibold d-block">{{ category.category }}</span>
+          <small class="text-muted d-block">Draft / Submit</small>
+          <div class="fs-5 fw-bold text-success">{{ category.draftCount }} / {{ category.submittedCount }}</div>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

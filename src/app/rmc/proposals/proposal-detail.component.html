@@ -1,0 +1,66 @@
+<ng-container *ngIf="vm$ | async as vm; else emptyState">
+  <div class="card border-0 shadow-sm">
+    <div class="card-body">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+          <p class="text-muted small mb-1">{{ vm.owner?.prodi }} • {{ vm.owner?.name }}</p>
+          <h4 class="mb-2">{{ vm.proposal.title }}</h4>
+          <p class="text-secondary mb-0">{{ vm.proposal.topic }}</p>
+        </div>
+        <app-status-chip [statusCode]="vm.proposal.statusCode"></app-status-chip>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-6">
+          <h6 class="text-uppercase small text-muted">Detail Penelitian</h6>
+          <ul class="list-unstyled mb-0">
+            <li><strong>Kategori:</strong> {{ vm.proposal.category }}</li>
+            <li><strong>Jenis:</strong> {{ vm.proposal.researchType }}</li>
+            <li><strong>TKT:</strong> {{ vm.proposal.tkt }}</li>
+            <li><strong>Target:</strong> {{ vm.proposal.mainTarget }}</li>
+          </ul>
+        </div>
+        <div class="col-md-6">
+          <h6 class="text-uppercase small text-muted">Keuangan</h6>
+          <ul class="list-unstyled mb-0">
+            <li><strong>Pengajuan:</strong> Rp {{ vm.proposal.funds.requested | number: '1.0-0' }}</li>
+            <li><strong>Disetujui:</strong> Rp {{ vm.proposal.funds.approved ?? 0 | number: '1.0-0' }}</li>
+            <li *ngIf="vm.proposal.funds.bank">
+              <strong>Bank:</strong>
+              {{ vm.proposal.funds.bank.bankName }} - {{ vm.proposal.funds.bank.accountName }}
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <h6 class="text-uppercase small text-muted mb-2">Dokumen</h6>
+        <div class="d-flex flex-wrap gap-3">
+          <div *ngFor="let docType of documentTypes" class="d-flex flex-column gap-1">
+            <span class="small text-muted">{{ docType }}</span>
+            <app-file-badge [fileName]="vm.proposal.documents[docType]?.fileName"></app-file-badge>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <h6 class="text-uppercase small text-muted mb-1">Reviewer</h6>
+        <p class="mb-0">{{ vm.reviewer?.name ?? 'Belum ditentukan' }}</p>
+        <small class="text-secondary">{{ vm.proposal.reviewNotes || 'Belum ada catatan' }}</small>
+      </div>
+
+      <div class="mt-4 d-flex flex-wrap gap-2">
+        <button class="btn btn-outline-primary" type="button" *ngIf="canSendToReview(vm)" (click)="sendToReview(vm.proposal.id)">
+          Kirim ke Review
+        </button>
+        <a *ngIf="vm.canEdit" class="btn btn-outline-secondary" [routerLink]="['/rmc/proposals', vm.proposal.id, 'edit']">
+          Edit Proposal
+        </a>
+      </div>
+    </div>
+  </div>
+</ng-container>
+
+<ng-template #emptyState>
+  <div class="alert alert-warning">Proposal tidak ditemukan.</div>
+</ng-template>

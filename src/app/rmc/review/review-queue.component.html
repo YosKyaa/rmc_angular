@@ -1,0 +1,26 @@
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h5 class="card-title mb-0">Antrian Review</h5>
+        <p class="text-muted mb-0">Proposal yang ditugaskan kepada Anda.</p>
+      </div>
+    </div>
+
+    <div class="list-group list-group-flush">
+      <div class="list-group-item" *ngFor="let item of (queue$ | async)">
+        <div class="d-flex flex-wrap justify-content-between gap-3 align-items-center">
+          <div>
+            <h6 class="mb-1">{{ item.proposal.title }}</h6>
+            <p class="text-secondary mb-1">{{ item.owner?.name }} • {{ item.owner?.prodi }}</p>
+            <app-status-chip [statusCode]="item.proposal.statusCode"></app-status-chip>
+          </div>
+          <button class="btn btn-outline-primary" type="button" (click)="openDetail(item.proposal.id)">Buka Detail</button>
+        </div>
+      </div>
+      <div class="list-group-item text-center text-muted" *ngIf="(queue$ | async)?.length === 0">
+        Tidak ada proposal untuk direview.
+      </div>
+    </div>
+  </div>
+</div>
