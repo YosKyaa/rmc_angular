@@ -37,11 +37,11 @@
         <label class="form-label">Target Utama*</label>
         <input type="text" class="form-control" formControlName="mainTarget" />
       </div>
-      <div class="col-md-3">
+      <div [ngClass]="isDosenRole ? 'col-md-6' : 'col-md-3'">
         <label class="form-label">Dana Diajukan (Rp)*</label>
         <input type="number" min="0" class="form-control" formControlName="requestedBudget" />
       </div>
-      <div class="col-md-3">
+      <div class="col-md-3" *ngIf="!isDosenRole">
         <label class="form-label">Reviewer (opsional)</label>
         <select class="form-select" formControlName="reviewerId">
           <option value="">Belum ditentukan</option>

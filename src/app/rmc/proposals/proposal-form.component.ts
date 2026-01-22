@@ -4,7 +4,9 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { AuthStateService } from '../core/auth-state.service';
 import { MockDbService } from '../core/mock-db.service';
-import { Proposal, User } from '../core/types';
+import { Proposal, User, ProposalStatusCode } from '../core/types';
+import { FirestoreService } from '../core/firestore.service';
+
 
 @Component({
   selector: 'app-proposal-form',
@@ -15,6 +17,7 @@ import { Proposal, User } from '../core/types';
 export class ProposalFormComponent implements OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly mockDb = inject(MockDbService);
+  private readonly firestoreService = inject(FirestoreService);
   private readonly authState = inject(AuthStateService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -37,6 +40,10 @@ export class ProposalFormComponent implements OnDestroy {
   private readonly destroy$ = new Subject<void>();
   private currentProposal?: Proposal;
 
+  get isDosenRole(): boolean {
+    return this.authState.currentRole === 'DOSEN';
+  }
+
   constructor() {
     this.mockDb.users$
       .pipe(takeUntil(this.destroy$))
@@ -48,8 +55,8 @@ export class ProposalFormComponent implements OnDestroy {
     this.route.paramMap.pipe(takeUntil(this.destroy$)).subscribe((params) => {
       const proposalId = params.get('id');
       if (proposalId) {
-        this.mockDb
-          .getProposalById(proposalId)
+        this.firestoreService
+          .getProposal(proposalId)
           .pipe(takeUntil(this.destroy$))
           .subscribe((proposal) => {
             if (proposal) {
@@ -83,11 +90,14 @@ export class ProposalFormComponent implements OnDestroy {
     this.persist(true);
   }
 
-  private persist(submit: boolean): void {
+  private async persist(submit: boolean): Promise<void> {
     const owner = this.authState.currentUser;
+    if (!owner) return;
+
     const value = this.form.getRawValue();
-    const payload: Partial<Proposal> = {
-      id: this.currentProposal?.id,
+    const statusCode: ProposalStatusCode = submit ? 'S02' : 'S01'; // S02 = Submitted, S01 = Draft
+
+    const commonData = {
       title: value.title,
       researchType: value.researchType,
       topic: value.topic,
@@ -96,10 +106,31 @@ export class ProposalFormComponent implements OnDestroy {
       mainTarget: value.mainTarget,
       reviewerId: value.reviewerId || undefined,
       notes: value.notes,
+      statusCode,
       funds: { ...this.currentProposal?.funds, requested: value.requestedBudget }
-    } as Partial<Proposal>;
+    };
 
-    this.mockDb.saveDraft(payload, owner, submit);
+    if (this.currentProposal) {
+      // Update
+      await this.firestoreService.updateProposal(this.currentProposal.id, commonData);
+    } else {
+      // Create
+      // Initial defaults
+      const newProposal: Partial<Proposal> = {
+        ...commonData,
+        userId: owner.id,
+        prodi: owner.prodi, // Assuming user has prodi
+        approvalReviewer: false,
+        approvalViceRector1: false,
+        approvalViceRector2: false,
+        markAsRevised1: false,
+        markAsRevised2: false,
+        documents: {},
+        flags: []
+      };
+      await this.firestoreService.addProposal(newProposal as any); // Type assertion for partial
+    }
+
     this.router.navigate(['/rmc/proposals']);
   }
 

@@ -49,12 +49,35 @@
         <small class="text-secondary">{{ vm.proposal.reviewNotes || 'Belum ada catatan' }}</small>
       </div>
 
+      <!-- Assign Reviewer Section for Admin (Status S02) -->
+      <div class="mt-4" *ngIf="canAssignReviewer(vm)">
+        <h6 class="text-uppercase small text-muted mb-2">Assign Reviewer</h6>
+        <div class="d-flex align-items-center gap-2">
+          <select class="form-select" [(ngModel)]="selectedReviewerId" style="max-width: 300px;">
+            <option value="">-- Pilih Reviewer --</option>
+            <option *ngFor="let reviewer of vm.reviewers" [value]="reviewer.id">
+              {{ reviewer.name }} ({{ reviewer.prodi }})
+            </option>
+          </select>
+          <button 
+            class="btn btn-primary" 
+            type="button" 
+            (click)="assignReviewer(vm.proposal.id)"
+            [disabled]="!selectedReviewerId">
+            Assign Reviewer
+          </button>
+        </div>
+      </div>
+
       <div class="mt-4 d-flex flex-wrap gap-2">
         <button class="btn btn-outline-primary" type="button" *ngIf="canSendToReview(vm)" (click)="sendToReview(vm.proposal.id)">
           Kirim ke Review
         </button>
         <a *ngIf="vm.canEdit" class="btn btn-outline-secondary" [routerLink]="['/rmc/proposals', vm.proposal.id, 'edit']">
           Edit Proposal
+        </a>
+        <a class="btn btn-outline-secondary" [routerLink]="['/rmc/proposals']">
+          Kembali ke Daftar
         </a>
       </div>
     </div>

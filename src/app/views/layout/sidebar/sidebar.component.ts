@@ -1,4 +1,4 @@
-import { DOCUMENT, NgClass } from '@angular/common';
+import { DOCUMENT, NgClass, AsyncPipe } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, Inject, OnInit, Renderer2, ViewChild } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 
@@ -9,6 +9,8 @@ import { MENU } from './menu';
 import { MenuItem } from './menu.model';
 
 import { FeatherIconDirective } from '../../../core/feather-icon/feather-icon.directive';
+import { AuthStateService } from '../../../rmc/core/auth-state.service';
+import { map, Observable } from 'rxjs';
 
 @Component({
   selector: 'app-sidebar',
@@ -18,7 +20,8 @@ import { FeatherIconDirective } from '../../../core/feather-icon/feather-icon.di
     RouterLinkActive, 
     NgScrollbar, 
     NgClass, 
-    FeatherIconDirective, 
+    FeatherIconDirective,
+    AsyncPipe
   ],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.scss'
@@ -27,10 +30,15 @@ export class SidebarComponent implements OnInit, AfterViewInit {
 
   @ViewChild('sidebarToggler') sidebarToggler: ElementRef;
 
-  menuItems: MenuItem[] = [];
+  menuItems$: Observable<MenuItem[]>;
   @ViewChild('sidebarMenu') sidebarMenu: ElementRef;
 
-  constructor(@Inject(DOCUMENT) private document: Document, private renderer: Renderer2, router: Router) { 
+  constructor(
+    @Inject(DOCUMENT) private document: Document, 
+    private renderer: Renderer2, 
+    router: Router,
+    private authState: AuthStateService
+  ) { 
     router.events.forEach((event) => {
       if (event instanceof NavigationEnd) {
 
@@ -51,7 +59,10 @@ export class SidebarComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
-    this.menuItems = MENU;
+    // Filter menu items based on user role
+    this.menuItems$ = this.authState.currentRole$.pipe(
+      map(role => this.filterMenuByRole(MENU, role))
+    );
 
     /**
      * Sidebar-folded on desktop (min-width:992px and max-width: 1199px)
@@ -61,6 +72,23 @@ export class SidebarComponent implements OnInit, AfterViewInit {
       this.iconSidebar;
     });
     this.iconSidebar(desktopMedium);
+  }
+
+  /**
+   * Filter menu items based on user role
+   */
+  private filterMenuByRole(menuItems: MenuItem[], userRole: string | null): MenuItem[] {
+    if (!userRole) return menuItems;
+
+    return menuItems.filter(item => {
+      // If no roles specified, show to all
+      if (!item.roles || item.roles.length === 0) {
+        return true;
+      }
+      
+      // Check if user role matches or if user is ADMIN (admin sees all)
+      return item.roles.includes(userRole) || userRole === 'ADMIN';
+    });
   }
 
   ngAfterViewInit() {

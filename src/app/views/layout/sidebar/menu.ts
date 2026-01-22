@@ -54,6 +54,20 @@ export const MENU: MenuItem[] = [
     ]
   },
   {
+    label: 'Admin',
+    isTitle: true,
+    roles: ['ADMIN']
+  },
+  {
+    label: 'User Management',
+    icon: 'users',
+    roles: ['ADMIN'],
+    subItems: [
+      { label: 'Daftar User', link: '/rmc/admin/users' },
+      { label: 'Tambah User', link: '/rmc/admin/users/new' }
+    ]
+  },
+  {
     label: 'Keluar',
     icon: 'log-out',
     link: '/auth/login'

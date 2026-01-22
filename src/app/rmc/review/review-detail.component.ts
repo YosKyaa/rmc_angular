@@ -3,7 +3,8 @@ import { FormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, Subject, combineLatest, switchMap, takeUntil } from 'rxjs';
 import Swal from 'sweetalert2';
-import { MockDbService } from '../core/mock-db.service';
+import { FirestoreService } from '../core/firestore.service';
+import { AdminService } from '../core/admin.service';
 import { Proposal, User } from '../core/types';
 
 @Component({
@@ -16,10 +17,11 @@ export class ReviewDetailComponent implements OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly mockDb = inject(MockDbService);
+  private readonly firestoreService = inject(FirestoreService);
+  private readonly adminService = inject(AdminService);
   private readonly destroy$ = new Subject<void>();
-  private currentProposal?: Proposal;
-  private ownerName = '';
+  currentProposal?: Proposal;
+  ownerName = 'Peneliti';
 
   readonly form = this.fb.nonNullable.group({
     reviewNotes: [''],
@@ -28,11 +30,11 @@ export class ReviewDetailComponent implements OnDestroy {
   });
 
   readonly proposal$: Observable<Proposal | undefined> = this.route.paramMap.pipe(
-    switchMap((params) => this.mockDb.getProposalById(params.get('id') ?? ''))
+    switchMap((params) => this.firestoreService.getProposal(params.get('id') ?? ''))
   );
 
   constructor() {
-    combineLatest([this.proposal$, this.mockDb.users$])
+    combineLatest([this.proposal$, this.adminService.getUsers()])
       .pipe(takeUntil(this.destroy$))
       .subscribe(([proposal, users]) => {
         this.currentProposal = proposal;
@@ -59,13 +61,19 @@ export class ReviewDetailComponent implements OnDestroy {
       return;
     }
     const value = this.form.getRawValue();
-    this.mockDb.updateReview(this.currentProposal.id, {
-      action: 'revision',
-      notes: value.reviewNotes,
-      markAsRevised1: value.markAsRevised1,
-      markAsRevised2: value.markAsRevised2
-    });
-    this.router.navigate(['/rmc/review']);
+    
+    try {
+      await this.firestoreService.updateReview(this.currentProposal.id, {
+        action: 'revision',
+        notes: value.reviewNotes,
+        markAsRevised1: value.markAsRevised1,
+        markAsRevised2: value.markAsRevised2
+      });
+      await Swal.fire('Berhasil', 'Revisi berhasil dikirim', 'success');
+      this.router.navigate(['/rmc/review']);
+    } catch (error) {
+      await Swal.fire('Error', 'Gagal mengirim revisi', 'error');
+    }
   }
 
   async approveProposal(): Promise<void> {
@@ -84,13 +92,19 @@ export class ReviewDetailComponent implements OnDestroy {
       return;
     }
     const value = this.form.getRawValue();
-    this.mockDb.updateReview(this.currentProposal.id, {
-      action: 'approve',
-      notes: value.reviewNotes,
-      markAsRevised1: false,
-      markAsRevised2: false
-    });
-    this.router.navigate(['/rmc/review']);
+    
+    try {
+      await this.firestoreService.updateReview(this.currentProposal.id, {
+        action: 'approve',
+        notes: value.reviewNotes,
+        markAsRevised1: false,
+        markAsRevised2: false
+      });
+      await Swal.fire('Berhasil', 'Proposal disetujui', 'success');
+      this.router.navigate(['/rmc/review']);
+    } catch (error) {
+      await Swal.fire('Error', 'Gagal menyetujui proposal', 'error');
+    }
   }
 
   ngOnDestroy(): void {

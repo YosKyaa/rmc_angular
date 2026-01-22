@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Observable, switchMap } from 'rxjs';
+import Swal from 'sweetalert2';
 import { AuthStateService } from '../core/auth-state.service';
-import { MockDbService } from '../core/mock-db.service';
+import { FirestoreService } from '../core/firestore.service';
 import { Proposal } from '../core/types';
 
 @Component({
@@ -13,11 +14,11 @@ import { Proposal } from '../core/types';
 })
 export class MonevUploadComponent {
   private readonly fb = inject(FormBuilder);
-  private readonly mockDb = inject(MockDbService);
+  private readonly firestoreService = inject(FirestoreService);
   private readonly authState = inject(AuthStateService);
 
   readonly proposals$: Observable<Proposal[]> = this.authState.currentUser$.pipe(
-    switchMap((user) => this.mockDb.getProposalsByRole('DOSEN', user.id))
+    switchMap((user) => this.firestoreService.getProposalsByRole('DOSEN', user.id))
   );
 
   readonly form = this.fb.nonNullable.group({
@@ -25,12 +26,21 @@ export class MonevUploadComponent {
     fileName: ['', Validators.required]
   });
 
-  upload(): void {
+  async upload(): Promise<void> {
+    if (!this.form.valid) {
+      return;
+    }
+    
     const value = this.form.getRawValue();
-    this.mockDb.uploadMonev({
-      proposalId: value.proposalId,
-      fileName: value.fileName
-    });
-    this.form.patchValue({ fileName: '' });
+    
+    try {
+      await this.firestoreService.uploadMonev(value.proposalId, {
+        fileName: value.fileName
+      });
+      await Swal.fire('Berhasil', 'Monev berhasil diupload', 'success');
+      this.form.patchValue({ fileName: '' });
+    } catch (error) {
+      await Swal.fire('Error', 'Gagal upload monev', 'error');
+    }
   }
 }

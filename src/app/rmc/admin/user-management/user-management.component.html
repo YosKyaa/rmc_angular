@@ -1,0 +1,220 @@
+<div class="row">
+  <div class="col-md-12">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h4 class="card-title mb-0">
+          <i class="link-icon" data-feather="users"></i> User Management
+        </h4>
+        <button class="btn btn-primary" (click)="createUser()">
+          <i class="link-icon" data-feather="plus"></i> Tambah User Baru
+        </button>
+      </div>
+      <div class="card-body">
+        <!-- Statistics Cards -->
+        <div class="row mb-4" *ngIf="stats$ | async as stats">
+          <div class="col-md-3">
+            <div class="card card-stats">
+              <div class="card-body">
+                <div class="d-flex justify-content-between">
+                  <div>
+                    <p class="text-muted mb-1">Total Users</p>
+                    <h3 class="mb-0">{{ stats.total }}</h3>
+                  </div>
+                  <div class="icon-shape bg-primary text-white rounded">
+                    <i data-feather="users"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card card-stats">
+              <div class="card-body">
+                <div class="d-flex justify-content-between">
+                  <div>
+                    <p class="text-muted mb-1">Active</p>
+                    <h3 class="mb-0">{{ stats.active }}</h3>
+                  </div>
+                  <div class="icon-shape bg-success text-white rounded">
+                    <i data-feather="check-circle"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card card-stats">
+              <div class="card-body">
+                <p class="text-muted mb-2">Users by Role</p>
+                <div class="d-flex gap-3">
+                  <small><span class="badge bg-danger">Admin: {{ stats.byRole.ADMIN }}</span></small>
+                  <small><span class="badge bg-primary">Dosen: {{ stats.byRole.DOSEN }}</span></small>
+                  <small><span class="badge bg-info">Reviewer: {{ stats.byRole.REVIEWER }}</span></small>
+                  <small><span class="badge bg-success">Warek1: {{ stats.byRole.WAREK1 }}</span></small>
+                  <small><span class="badge bg-warning text-dark">Warek2: {{ stats.byRole.WAREK2 }}</span></small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <form [formGroup]="filterForm" class="mb-3">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <input
+                type="text"
+                class="form-control"
+                formControlName="search"
+                placeholder="🔍 Cari nama, NIDN, email, prodi..."
+              />
+            </div>
+            <div class="col-md-3">
+              <select class="form-select" formControlName="role">
+                <option value="">Semua Role</option>
+                <option *ngFor="let role of roles" [value]="role">{{ role }}</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <select class="form-select" formControlName="isActive">
+                <option value="">Semua Status</option>
+                <option value="true">Aktif</option>
+                <option value="false">Nonaktif</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <button type="button" class="btn btn-secondary w-100" (click)="resetFilters()">
+                <i class="link-icon" data-feather="refresh-cw"></i> Reset
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Batch Actions -->
+        <div class="d-flex gap-2 mb-3" *ngIf="selectedUsers.size > 0">
+          <button class="btn btn-sm btn-danger" (click)="batchDelete()">
+            <i class="link-icon" data-feather="trash-2"></i> Hapus {{ selectedUsers.size }} user(s)
+          </button>
+        </div>
+
+        <!-- Users Table -->
+        <div *ngIf="paged$ | async as paged" class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th style="width: 40px">
+                  <input
+                    type="checkbox"
+                    class="form-check-input"
+                    [checked]="selectedUsers.size === paged.items.length && paged.items.length > 0"
+                    (change)="toggleAllSelection(paged.items)"
+                  />
+                </th>
+                <th>Nama</th>
+                <th>NIDN</th>
+                <th>Email</th>
+                <th>Prodi</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let user of paged.items">
+                <td>
+                  <input
+                    type="checkbox"
+                    class="form-check-input"
+                    [checked]="selectedUsers.has(user.id)"
+                    (change)="toggleSelection(user.id)"
+                  />
+                </td>
+                <td>
+                  <strong>{{ user.name }}</strong>
+                  <br />
+                  <small class="text-muted" *ngIf="user.phone">{{ user.phone }}</small>
+                </td>
+                <td>{{ user.nidn }}</td>
+                <td>
+                  <a [href]="'mailto:' + user.email">{{ user.email || '-' }}</a>
+                </td>
+                <td>{{ user.prodi }}</td>
+                <td>
+                  <span [class]="getRoleBadgeClass(user.role)">{{ user.role }}</span>
+                </td>
+                <td>
+                  <span [class]="getStatusBadgeClass(user.isActive)">
+                    {{ user.isActive !== false ? 'Aktif' : 'Nonaktif' }}
+                  </span>
+                </td>
+                <td class="text-center">
+                  <div class="btn-group btn-group-sm" role="group">
+                    <button class="btn btn-outline-info" (click)="viewUser(user.id)" title="View Details">
+                      <i class="link-icon" data-feather="eye"></i>
+                    </button>
+                    <button class="btn btn-outline-primary" (click)="editUser(user.id)" title="Edit">
+                      <i class="link-icon" data-feather="edit"></i>
+                    </button>
+                    <button
+                      class="btn"
+                      [class.btn-outline-success]="user.isActive === false"
+                      [class.btn-outline-warning]="user.isActive !== false"
+                      (click)="toggleUserStatus(user)"
+                      [title]="user.isActive !== false ? 'Nonaktifkan' : 'Aktifkan'"
+                    >
+                      <i
+                        class="link-icon"
+                        [attr.data-feather]="user.isActive !== false ? 'user-x' : 'user-check'"
+                      ></i>
+                    </button>
+                    <button class="btn btn-outline-danger" (click)="deleteUser(user)" title="Delete">
+                      <i class="link-icon" data-feather="trash-2"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr *ngIf="paged.items.length === 0">
+                <td colspan="8" class="text-center text-muted py-4">
+                  <i class="link-icon" data-feather="inbox" style="width: 48px; height: 48px"></i>
+                  <p class="mt-2">Tidak ada user ditemukan</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Pagination -->
+          <nav *ngIf="paged.total > pageSize" class="mt-3">
+            <ul class="pagination justify-content-center">
+              <li class="page-item" [class.disabled]="paged.page === 1">
+                <button class="page-link" (click)="changePage(paged.page - 1)" [disabled]="paged.page === 1">
+                  Previous
+                </button>
+              </li>
+              <li
+                class="page-item"
+                *ngFor="let p of [].constructor(Math.ceil(paged.total / pageSize)); let i = index"
+                [class.active]="i + 1 === paged.page"
+              >
+                <button class="page-link" (click)="changePage(i + 1)">{{ i + 1 }}</button>
+              </li>
+              <li class="page-item" [class.disabled]="paged.page >= Math.ceil(paged.total / pageSize)">
+                <button
+                  class="page-link"
+                  (click)="changePage(paged.page + 1)"
+                  [disabled]="paged.page >= Math.ceil(paged.total / pageSize)"
+                >
+                  Next
+                </button>
+              </li>
+            </ul>
+          </nav>
+
+          <p class="text-center text-muted mt-2">
+            Menampilkan {{ (paged.page - 1) * pageSize + 1 }} -
+            {{ Math.min(paged.page * pageSize, paged.total) }} dari {{ paged.total }} users
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

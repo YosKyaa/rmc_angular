@@ -1,0 +1,202 @@
+<div class="row">
+  <div class="col-md-12">
+    <div class="card">
+      <div class="card-header">
+        <h4 class="card-title mb-0">
+          <i class="link-icon" [attr.data-feather]="isEditMode ? 'edit' : 'user-plus'"></i>
+          {{ isEditMode ? 'Edit User' : 'Tambah User Baru' }}
+        </h4>
+      </div>
+      <div class="card-body">
+        <div *ngIf="isLoading" class="text-center py-5">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+          <p class="mt-2">Memuat data user...</p>
+        </div>
+
+        <form [formGroup]="userForm" (ngSubmit)="onSubmit()" *ngIf="!isLoading">
+          <!-- Basic Information -->
+          <div class="row">
+            <div class="col-md-12 mb-4">
+              <h5 class="border-bottom pb-2">
+                <i class="link-icon" data-feather="info"></i> Informasi Dasar
+              </h5>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label"
+                >Nama Lengkap <span class="text-danger">*</span></label
+              >
+              <input
+                type="text"
+                class="form-control"
+                formControlName="name"
+                placeholder="Masukkan nama lengkap"
+                [class.is-invalid]="isFieldInvalid('name')"
+              />
+              <div class="invalid-feedback" *ngIf="isFieldInvalid('name')">
+                {{ getErrorMessage('name') }}
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">NIDN <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                class="form-control"
+                formControlName="nidn"
+                placeholder="10 digit NIDN"
+                maxlength="10"
+                [class.is-invalid]="isFieldInvalid('nidn')"
+              />
+              <div class="invalid-feedback" *ngIf="isFieldInvalid('nidn')">
+                {{ getErrorMessage('nidn') }}
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Email <span class="text-danger">*</span></label>
+              <input
+                type="email"
+                class="form-control"
+                formControlName="email"
+                placeholder="user@example.com"
+                [class.is-invalid]="isFieldInvalid('email')"
+              />
+              <div class="invalid-feedback" *ngIf="isFieldInvalid('email')">
+                {{ getErrorMessage('email') }}
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Nomor Telepon</label>
+              <input
+                type="tel"
+                class="form-control"
+                formControlName="phone"
+                placeholder="081234567890"
+                [class.is-invalid]="isFieldInvalid('phone')"
+              />
+              <div class="invalid-feedback" *ngIf="isFieldInvalid('phone')">
+                {{ getErrorMessage('phone') }}
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label"
+                >Program Studi <span class="text-danger">*</span></label
+              >
+              <input
+                type="text"
+                class="form-control"
+                formControlName="prodi"
+                placeholder="Contoh: Teknik Informatika"
+                [class.is-invalid]="isFieldInvalid('prodi')"
+              />
+              <div class="invalid-feedback" *ngIf="isFieldInvalid('prodi')">
+                {{ getErrorMessage('prodi') }}
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Role <span class="text-danger">*</span></label>
+              <select
+                class="form-select"
+                formControlName="role"
+                [class.is-invalid]="isFieldInvalid('role')"
+              >
+                <option *ngFor="let role of roles" [value]="role">{{ role }}</option>
+              </select>
+              <small class="form-text text-muted">
+                Role menentukan permissions default yang diberikan
+              </small>
+              <div class="invalid-feedback" *ngIf="isFieldInvalid('role')">
+                {{ getErrorMessage('role') }}
+              </div>
+            </div>
+
+            <div class="col-md-12 mb-3">
+              <div class="form-check form-switch">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  formControlName="isActive"
+                  id="isActiveSwitch"
+                />
+                <label class="form-check-label" for="isActiveSwitch">
+                  User Aktif
+                  <small class="text-muted d-block"
+                    >User yang tidak aktif tidak dapat mengakses sistem</small
+                  >
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Permissions -->
+          <div class="row mt-4">
+            <div class="col-md-12 mb-3">
+              <h5 class="border-bottom pb-2">
+                <i class="link-icon" data-feather="shield"></i> Permissions
+              </h5>
+              <p class="text-muted">
+                <small
+                  ><i class="link-icon" data-feather="info"></i> Permissions akan otomatis
+                  diatur sesuai role yang dipilih. Anda dapat mengkustomisasi sesuai
+                  kebutuhan.</small
+                >
+              </p>
+            </div>
+
+            <div class="col-md-12" formGroupName="permissions">
+              <div class="row">
+                <div
+                  class="col-md-4 mb-3"
+                  *ngFor="let permission of allPermissions"
+                >
+                  <div class="form-check">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      [formControlName]="permission"
+                      [id]="'perm_' + permission"
+                    />
+                    <label class="form-check-label" [for]="'perm_' + permission">
+                      {{ getPermissionLabel(permission) }}
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="row mt-4">
+            <div class="col-md-12">
+              <div class="d-flex gap-2 justify-content-end">
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  (click)="cancel()"
+                  [disabled]="isSaving"
+                >
+                  <i class="link-icon" data-feather="x"></i> Batal
+                </button>
+                <button
+                  type="submit"
+                  class="btn btn-primary"
+                  [disabled]="isSaving || userForm.invalid"
+                >
+                  <span *ngIf="isSaving" class="spinner-border spinner-border-sm me-2"></span>
+                  <i *ngIf="!isSaving" class="link-icon" data-feather="save"></i>
+                  {{ isSaving ? 'Menyimpan...' : (isEditMode ? 'Update User' : 'Simpan User') }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

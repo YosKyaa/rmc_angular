@@ -9,4 +9,5 @@ export interface MenuItem {
   isTitle?: boolean;
   badge?: any;
   parentId?: number;
+  roles?: string[]; // Roles yang bisa akses menu ini
 }

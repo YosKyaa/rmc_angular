@@ -13,7 +13,9 @@ import {
 } from 'rxjs';
 import { AuthStateService } from '../core/auth-state.service';
 import { MockDbService } from '../core/mock-db.service';
+import { FirestoreService } from '../core/firestore.service';
 import { Proposal, User } from '../core/types';
+
 import Swal from 'sweetalert2';
 
 interface PagedProposals {
@@ -31,7 +33,9 @@ interface PagedProposals {
 export class ProposalsListComponent implements OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly mockDb = inject(MockDbService);
+  private readonly firestoreService = inject(FirestoreService);
   private readonly authState = inject(AuthStateService);
+
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -58,7 +62,7 @@ export class ProposalsListComponent implements OnDestroy {
   private usersMap: Record<string, User> = {};
 
   private readonly scopedProposals$ = combineLatest([this.authState.currentRole$, this.authState.currentUser$]).pipe(
-    switchMap(([role, user]) => this.mockDb.getProposalsByRole(role, user.id))
+    switchMap(([role, user]) => this.firestoreService.getProposalsByRole(role, user.id))
   );
 
   private readonly filters$ = this.filterForm.valueChanges.pipe(startWith(this.filterForm.value));
@@ -144,7 +148,7 @@ export class ProposalsListComponent implements OnDestroy {
       confirmButtonText: 'Ya, hapus'
     });
     if (result.isConfirmed && this.currentUser) {
-      this.mockDb.deleteDraft(proposal.id, this.currentUser.id);
+      this.firestoreService.deleteProposal(proposal.id);
     }
   }
 
@@ -161,7 +165,8 @@ export class ProposalsListComponent implements OnDestroy {
       confirmButtonText: 'Ya, kirim'
     });
     if (result.isConfirmed) {
-      this.mockDb.submitProposal(proposal.id);
+      await this.firestoreService.updateProposal(proposal.id, { statusCode: 'S02' });
+      // this.mockDb.submitProposal(proposal.id); // Replaced
     }
   }
 

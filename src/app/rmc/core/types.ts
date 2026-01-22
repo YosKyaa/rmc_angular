@@ -54,6 +54,24 @@ export interface BankInfo {
   accountNumber: string;
 }
 
+// Permissions for granular access control
+export type Permission =
+  | 'view_proposals'
+  | 'create_proposals'
+  | 'edit_proposals'
+  | 'delete_proposals'
+  | 'review_proposals'
+  | 'approve_proposals'
+  | 'manage_users'
+  | 'manage_roles'
+  | 'view_reports'
+  | 'manage_announcements'
+  | 'manage_disbursement';
+
+export interface UserPermissions {
+  [key: string]: boolean;
+}
+
 export interface User {
   id: string;
   name: string;
@@ -61,6 +79,13 @@ export interface User {
   nidn: string;
   prodi: string;
   email?: string;
+  phone?: string;
+  permissions?: UserPermissions;
+  isActive?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  createdBy?: string;
+  lastLogin?: string;
 }
 
 export interface Announcement {
@@ -175,3 +200,31 @@ export interface ProposalDataSource {
 }
 
 export const ROLE_OPTIONS: Role[] = ['ADMIN', 'DOSEN', 'REVIEWER', 'WAREK1', 'WAREK2'];
+
+// Default permissions per role
+export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
+  ADMIN: [
+    'view_proposals',
+    'create_proposals',
+    'edit_proposals',
+    'delete_proposals',
+    'review_proposals',
+    'approve_proposals',
+    'manage_users',
+    'manage_roles',
+    'view_reports',
+    'manage_announcements',
+    'manage_disbursement'
+  ],
+  DOSEN: ['view_proposals', 'create_proposals', 'edit_proposals', 'view_reports'],
+  REVIEWER: ['view_proposals', 'review_proposals', 'view_reports'],
+  WAREK1: ['view_proposals', 'review_proposals', 'approve_proposals', 'view_reports'],
+  WAREK2: ['view_proposals', 'approve_proposals', 'view_reports', 'manage_disbursement']
+};
+
+export interface UserFilter {
+  search?: string;
+  role?: Role;
+  prodi?: string;
+  isActive?: boolean;
+}

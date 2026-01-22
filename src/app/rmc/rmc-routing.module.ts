@@ -16,6 +16,8 @@ import { DisbursementListComponent } from './disbursement/disbursement-list.comp
 import { MonevUploadComponent } from './monev/monev-upload.component';
 import { MonevVerifyComponent } from './monev/monev-verify.component';
 import { FinalReportComponent } from './reports/final-report.component';
+import { UserManagementComponent } from './admin/user-management/user-management.component';
+import { UserFormComponent } from './admin/user-form/user-form.component';
 
 const routes: Routes = [
   {
@@ -98,6 +100,26 @@ const routes: Routes = [
         path: 'reports/final',
         component: FinalReportComponent,
         data: { roles: ['DOSEN', 'ADMIN'] }
+      },
+      {
+        path: 'admin/users',
+        component: UserManagementComponent,
+        data: { roles: ['ADMIN'] }
+      },
+      {
+        path: 'admin/users/new',
+        component: UserFormComponent,
+        data: { roles: ['ADMIN'] }
+      },
+      {
+        path: 'admin/users/:id',
+        component: UserFormComponent,
+        data: { roles: ['ADMIN'] }
+      },
+      {
+        path: 'admin/users/:id/edit',
+        component: UserFormComponent,
+        data: { roles: ['ADMIN'] }
       },
       { path: '**', redirectTo: 'dashboard' }
     ]

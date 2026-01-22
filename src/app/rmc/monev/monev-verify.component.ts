@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Observable, combineLatest, map, switchMap } from 'rxjs';
+import Swal from 'sweetalert2';
 import { AuthStateService } from '../core/auth-state.service';
-import { MockDbService } from '../core/mock-db.service';
+import { FirestoreService } from '../core/firestore.service';
 import { Proposal } from '../core/types';
 
 @Component({
@@ -11,7 +12,7 @@ import { Proposal } from '../core/types';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MonevVerifyComponent {
-  private readonly mockDb = inject(MockDbService);
+  private readonly firestoreService = inject(FirestoreService);
   private readonly authState = inject(AuthStateService);
 
   readonly commentMap: Record<string, string> = {};
@@ -19,12 +20,17 @@ export class MonevVerifyComponent {
     this.authState.currentRole$,
     this.authState.currentUser$
   ]).pipe(
-    switchMap(([role, user]) => this.mockDb.getProposalsByRole(role, user.id)),
+    switchMap(([role, user]) => this.firestoreService.getProposalsByRole(role, user.id)),
     map((proposals) => proposals.filter((proposal) => proposal.documents.Monev))
   );
 
-  verify(proposalId: string): void {
-    this.mockDb.verifyMonev(proposalId, this.commentMap[proposalId] ?? '');
-    this.commentMap[proposalId] = '';
+  async verify(proposalId: string): Promise<void> {
+    try {
+      await this.firestoreService.verifyMonev(proposalId, this.commentMap[proposalId] ?? '');
+      await Swal.fire('Berhasil', 'Monev berhasil diverifikasi', 'success');
+      this.commentMap[proposalId] = '';
+    } catch (error) {
+      await Swal.fire('Error', 'Gagal verifikasi monev', 'error');
+    }
   }
 }
